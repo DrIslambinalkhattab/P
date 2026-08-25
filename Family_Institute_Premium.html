@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Institute | معهد العائلة للتعليم القرآني</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Reem+Kufi+Fun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-primary: #060810;
+            --bg-secondary: #0d1020;
+            --bg-card: rgba(255,255,255,0.03);
+            --border-color: rgba(255,255,255,0.07);
+            --border-glow: rgba(249,115,22,0.25);
+            --text-primary: #f5f0e8;
+            --text-secondary: rgba(245,240,232,0.55);
+            --accent-orange: #f97316;
+            --accent-gold: #e8b84b;
+            --accent-amber: #fbbf24;
+            --accent-deep: #c2410c;
+            --gradient-fire: linear-gradient(135deg, #f97316 0%, #e8b84b 100%);
+            --gradient-warm: linear-gradient(135deg, #f97316 0%, #fbbf24 50%, #f97316 100%);
+            --shadow-fire: 0 0 40px rgba(249,115,22,0.35), 0 0 80px rgba(249,115,22,0.15);
+            --shadow-card: 0 20px 60px rgba(0,0,0,0.5);
+            --trans: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Noto Kufi Arabic', 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.7;
+            cursor: none;
+        }
+        
+        /* ====== CUSTOM CURSOR ====== */
+        .cursor {
+            width: 12px; height: 12px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            position: fixed; pointer-events: none;
+            z-index: 99999; transform: translate(-50%,-50%);
+            transition: width 0.2s, height 0.2s, background 0.2s;
+            mix-blend-mode: screen;
+        }
+        .cursor-follower {
+            width: 36px; height: 36px;
+            border: 1.5px solid rgba(249,115,22,0.5);
+            border-radius: 50%;
+            position: fixed; pointer-events: none;
+            z-index: 99998; transform: translate(-50%,-50%);
+            transition: all 0.12s ease;
+        }
+        body:hover .cursor { opacity:1; }
+        
+        /* ====== SCROLLBAR ====== */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-orange); border-radius: 5px; }
+        
+        /* ====== AMBIENT ====== */
+        .ambient-bg {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .amb {
+            position: absolute; border-radius: 50%;
+            filter: blur(120px); opacity: 0.25;
+        }
+        .amb-1 {
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(249,115,22,0.5) 0%, transparent 70%);
+            top: -15%; right: -10%;
+            animation: ambFloat 25s ease-in-out infinite;
+        }
+        .amb-2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(232,184,75,0.4) 0%, transparent 70%);
+            bottom: 5%; left: -8%;
+            animation: ambFloat 20s ease-in-out infinite reverse;
+        }
+        .amb-3 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(194,65,12,0.3) 0%, transparent 70%);
+            top: 50%; left: 40%;
+            animation: ambFloat 30s ease-in-out infinite 5s;
+        }
+        @keyframes ambFloat {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(40px,-50px) scale(1.15); }
+            66% { transform: translate(-30px,30px) scale(0.9); }
+        }
+        
+        /* ====== NOISE OVERLAY ====== */
+        .noise-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            pointer-events: none; z-index: 1; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        
+        /* ====== HEADER ====== */
+        header {
+            position: fixed; top:0; width:100%; z-index: 1000;
+            padding: 22px 0;
+            transition: var(--trans);
+            background: transparent;
+        }
+        header.scrolled {
+            background: rgba(6,8,16,0.92);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 0;
+        }
+        .hdr {
+            max-width: 1440px; margin: 0 auto;
+            padding: 0 48px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 14px; text-decoration: none;
+        }
+        .logo-orb {
+            width: 48px; height: 48px;
+            background: var(--gradient-fire);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: white;
+            box-shadow: var(--shadow-fire);
+            position: relative; overflow: hidden;
+        }
+        .logo-orb::after {
+            content: ''; position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.15), transparent);
+            transform: rotate(30deg);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(30deg) translateX(100%); }
+        }
+        .logo-txt { font-family: 'Reem Kufi Fun'; font-size: 1.5rem; font-weight: 700; }
+        .logo-txt em { color: var(--accent-orange); font-style: normal; }
+        
+        nav { display: flex; gap: 36px; align-items: center; }
+        .nav-a {
+            color: var(--text-secondary); text-decoration: none;
+            font-size: 0.92rem; font-weight: 500;
+            transition: var(--trans); position: relative;
+        }
+        .nav-a::after {
+            content: ''; position: absolute;
+            bottom: -4px; right: 0; width: 0; height: 1.5px;
+            background: var(--gradient-fire);
+            transition: width 0.3s ease;
+        }
+        .nav-a:hover { color: var(--text-primary); }
+        .nav-a:hover::after { width: 100%; }
+        .nav-cta {
+            background: var(--gradient-fire); color: white !important;
+            padding: 11px 26px; border-radius: 50px;
+            font-weight: 700; box-shadow: 0 0 20px rgba(249,115,22,0.35);
+        }
+        .nav-cta::after { display: none; }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(249,115,22,0.5); }
+        
+        /* ====== HERO ====== */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            padding: 130px 48px 80px;
+        }
+        #webgl-canvas {
+            position: absolute; top:0; left:0; width:100%; height:100%; z-index:0;
+        }
+        /* Decorative Arabic letters floating */
+        .arabic-deco {
+            position: absolute; font-family: 'Amiri Quran';
+            color: rgba(249,115,22,0.06); pointer-events: none; z-index: 1;
+            user-select: none;
+        }
+        .arabic-deco-1 { font-size: 18rem; top:5%; right:5%; animation: floatDeco 20s ease-in-out infinite; }
+        .arabic-deco-2 { font-size: 12rem; bottom:10%; left:3%; animation: floatDeco 25s ease-in-out infinite 3s reverse; }
+        .arabic-deco-3 { font-size: 9rem; top:40%; left:10%; animation: floatDeco 18s ease-in-out infinite 1s; }
+        @keyframes floatDeco {
+            0%,100% { transform: translateY(0) rotate(0deg); opacity: 0.06; }
+            50% { transform: translateY(-30px) rotate(5deg); opacity: 0.1; }
+        }
+        
+        .hero-inner {
+            position: relative; z-index: 2;
+            max-width: 920px; text-align: center;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: rgba(249,115,22,0.1);
+            border: 1px solid rgba(249,115,22,0.3);
+            padding: 9px 22px; border-radius: 50px;
+            color: var(--accent-orange); font-size: 0.88rem; font-weight: 600;
+            margin-bottom: 32px; backdrop-filter: blur(12px);
+        }
+        .badge-dot {
+            width: 8px; height: 8px; background: var(--accent-orange);
+            border-radius: 50%; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity:1; transform: scale(1); } 50% { opacity:0.4; transform: scale(0.8); } }
+        
+        .hero h1 {
+            font-family: 'Reem Kufi Fun';
+            font-size: 5rem; font-weight: 700; line-height: 1.15;
+            margin-bottom: 26px;
+            background: linear-gradient(135deg, #f5f0e8 30%, rgba(245,240,232,0.6) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero h1 .fire-word {
+            background: var(--gradient-fire);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        .hero h1 .fire-word::after {
+            content: attr(data-text);
+            position: absolute; left:0; top:0; z-index:-1;
+            background: var(--gradient-fire);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: blur(20px); opacity: 0.6;
+        }
+        .hero-sub {
+            font-size: 1.2rem; color: var(--text-secondary);
+            margin-bottom: 44px; max-width: 620px;
+            margin-left: auto; margin-right: auto;
+            line-height: 1.9;
+        }
+        .hero-btns {
+            display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+        }
+        .btn {
+            padding: 15px 32px; border-radius: 50px;
+            font-size: 1rem; font-weight: 700; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px;
+            border: none; cursor: pointer; transition: var(--trans);
+            font-family: 'Noto Kufi Arabic', sans-serif;
+        }
+        .btn-fire {
+            background: var(--gradient-fire); color: white;
+            box-shadow: 0 0 30px rgba(249,115,22,0.4);
+        }
+        .btn-fire:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(249,115,22,0.6); }
+        .btn-ghost {
+            background: transparent; color: var(--text-primary);
+            border: 1.5px solid var(--border-color); backdrop-filter: blur(8px);
+        }
+        .btn-ghost:hover { border-color: var(--accent-orange); background: rgba(249,115,22,0.08); }
+        
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            color: var(--text-secondary); font-size: 0.8rem; z-index: 2;
+        }
+        .scroll-line {
+            width: 1px; height: 60px;
+            background: linear-gradient(to bottom, var(--accent-orange), transparent);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+        @keyframes scrollLine {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            51% { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+        
+        /* ====== STATS ====== */
+        .stats-sec {
+            padding: 100px 48px;
+            position: relative; z-index: 2;
+        }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4,1fr);
+            gap: 24px; max-width: 1200px; margin: 0 auto;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 22px; padding: 38px 28px;
+            text-align: center; position: relative; overflow: hidden;
+            transition: var(--trans);
+        }
+        .stat-card::before {
+            content: ''; position: absolute; top:0; left:0; width:100%; height:3px;
+            background: var(--gradient-fire); transform: scaleX(0); transform-origin: right;
+            transition: transform 0.5s;
+        }
+        .stat-card:hover::before { transform: scaleX(1); transform-origin: left; }
+        .stat-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-8px);
+            background: rgba(249,115,22,0.04);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(249,115,22,0.1);
+        }
+        .stat-icon {
+            width: 58px; height: 58px;
+            background: rgba(249,115,22,0.1);
+            border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 18px; font-size: 1.4rem; color: var(--accent-orange);
+            transition: var(--trans);
+        }
+        .stat-card:hover .stat-icon {
+            background: var(--gradient-fire); color: white;
+            box-shadow: 0 0 20px rgba(249,115,22,0.4);
+        }
+        .stat-num {
+            font-family: 'Reem Kufi Fun';
+            font-size: 2.8rem; font-weight: 700; color: var(--text-primary);
+        }
+        .stat-num em { color: var(--accent-orange); font-style: normal; }
+        .stat-lbl { color: var(--text-secondary); font-size: 0.9rem; margin-top: 6px; }
+        
+        /* ====== SECTION COMMONS ====== */
+        section { position: relative; z-index: 2; }
+        .sec-hdr { text-align: center; margin-bottom: 72px; }
+        .sec-tag {
+            display: inline-block; color: var(--accent-orange);
+            font-size: 0.82rem; font-weight: 700; letter-spacing: 3px;
+            text-transform: uppercase; margin-bottom: 14px;
+        }
+        .sec-tag::before, .sec-tag::after {
+            content: '—'; margin: 0 8px; opacity: 0.5;
+        }
+        .sec-title {
+            font-family: 'Reem Kufi Fun';
+            font-size: 3rem; font-weight: 700;
+            line-height: 1.2; margin-bottom: 18px;
+        }
+        .sec-title em { color: var(--accent-orange); font-style: normal; }
+        .sec-desc { color: var(--text-secondary); font-size: 1.05rem; max-width: 560px; margin: 0 auto; }
+        
+        /* ====== LEVELS ====== */
+        .levels-sec { padding: 120px 48px; }
+        .levels-wrap {
+            display: flex; gap: 20px;
+            max-width: 1440px; margin: 0 auto;
+            overflow-x: auto; padding-bottom: 24px;
+            scrollbar-width: none;
+        }
+        .levels-wrap::-webkit-scrollbar { display: none; }
+        
+        .lvl-card {
+            min-width: 285px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px; padding: 32px;
+            position: relative; transition: var(--trans);
+            cursor: pointer; overflow: hidden;
+        }
+        .lvl-card::before {
+            content: ''; position: absolute; inset:0;
+            background: radial-gradient(circle at 30% 50%, rgba(249,115,22,0.08), transparent 60%);
+            opacity: 0; transition: opacity 0.5s;
+        }
+        .lvl-card:hover::before { opacity: 1; }
+        .lvl-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: var(--accent-orange);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 40px rgba(249,115,22,0.15);
+        }
+        .lvl-num {
+            font-family: 'Reem Kufi Fun';
+            font-size: 5rem; font-weight: 700;
+            color: transparent; -webkit-text-stroke: 1.5px rgba(249,115,22,0.3);
+            position: absolute; top: 12px; left: 16px;
+            transition: var(--trans); line-height: 1;
+        }
+        .lvl-card:hover .lvl-num { -webkit-text-stroke-color: rgba(249,115,22,0.7); }
+        .lvl-dur {
+            display: inline-block;
+            background: rgba(249,115,22,0.12); color: var(--accent-orange);
+            padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+            margin-bottom: 64px; position: relative; z-index: 1;
+        }
+        .lvl-title {
+            font-family: 'Reem Kufi Fun';
+            font-size: 1.45rem; font-weight: 600; margin-bottom: 10px;
+            position: relative; z-index: 1;
+        }
+        .lvl-desc {
+            color: var(--text-secondary); font-size: 0.92rem; line-height: 1.75;
+            position: relative; z-index: 1;
+        }
+        .lvl-bar {
+            position: absolute; bottom:0; left:0; width:100%; height:3px;
+            background: var(--border-color); border-radius: 0 0 24px 24px; overflow: hidden;
+        }
+        .lvl-bar-fill {
+            height: 100%; background: var(--gradient-fire);
+            transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+        }
+        
+        /* ====== FEATURES ====== */
+        .features-sec {
+            padding: 100px 48px;
+            background: linear-gradient(180deg, transparent, rgba(249,115,22,0.03) 50%, transparent);
+        }
+        .feat-grid {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 22px; max-width: 1200px; margin: 0 auto;
+        }
+        .feat-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 22px; padding: 40px 32px;
+            transition: var(--trans); position: relative; overflow: hidden;
+        }
+        .feat-item.star {
+            background: linear-gradient(135deg, rgba(249,115,22,0.08), rgba(232,184,75,0.05));
+            border-color: rgba(249,115,22,0.25);
+            transform: scale(1.04);
+        }
+        .feat-item:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent-orange);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35), 0 0 25px rgba(249,115,22,0.1);
+        }
+        .feat-item.star:hover { transform: scale(1.04) translateY(-6px); }
+        .feat-ico {
+            width: 52px; height: 52px;
+            background: rgba(249,115,22,0.1); border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: var(--accent-orange);
+            margin-bottom: 22px; transition: var(--trans);
+        }
+        .feat-item.star .feat-ico { background: var(--gradient-fire); color: white; box-shadow: 0 0 20px rgba(249,115,22,0.4); }
+        .feat-item:hover .feat-ico { background: var(--gradient-fire); color: white; }
+        .feat-item h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; font-family: 'Reem Kufi Fun'; }
+        .feat-item p { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.75; }
+        .feat-link {
+            display: inline-flex; align-items: center; gap: 7px;
+            color: var(--accent-orange); text-decoration: none;
+            font-size: 0.88rem; font-weight: 600; margin-top: 18px;
+            transition: gap 0.3s;
+        }
+        .feat-link:hover { gap: 11px; }
+        
+        /* ====== COURSES / PACKAGES ====== */
+        .courses-sec { padding: 120px 48px; }
+        
+        /* Filter tabs */
+        .filter-bar {
+            display: flex; gap: 12px; justify-content: center;
+            flex-wrap: wrap; margin-bottom: 56px;
+        }
+        .filter-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-secondary); padding: 10px 24px; border-radius: 50px;
+            cursor: pointer; font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: 0.9rem; font-weight: 500; transition: var(--trans);
+        }
+        .filter-btn:hover { border-color: var(--accent-orange); color: var(--text-primary); }
+        .filter-btn.active {
+            background: var(--gradient-fire); color: white;
+            border-color: transparent; box-shadow: 0 0 20px rgba(249,115,22,0.35);
+        }
+        
+        .courses-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(340px,1fr));
+            gap: 28px; max-width: 1200px; margin: 0 auto;
+        }
+        
+        .course-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px; overflow: hidden;
+            transition: var(--trans); position: relative;
+        }
+        .course-card::before {
+            content: ''; position: absolute; top:0; left:0; right:0; height:4px;
+            background: var(--gradient-fire); transform: scaleX(0); transition: transform 0.4s;
+            z-index: 2;
+        }
+        .course-card:hover::before { transform: scaleX(1); }
+        .course-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--border-glow);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 30px rgba(249,115,22,0.12);
+        }
+        .course-img {
+            height: 200px; overflow: hidden; position: relative;
+            background: linear-gradient(135deg, var(--bg-secondary), #1a1020);
+        }
+        .course-img img {
+            width:100%; height:100%; object-fit:cover;
+            transition: transform 0.8s ease;
+        }
+        .course-card:hover .course-img img { transform: scale(1.08); }
+        .course-img-fallback {
+            width:100%; height:100%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Amiri Quran'; font-size: 4rem; color: rgba(249,115,22,0.3);
+        }
+        .course-badge {
+            position: absolute; bottom: 14px; right: 14px; z-index: 2;
+            background: var(--gradient-fire); color: white;
+            padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+        }
+        .course-body { padding: 26px; }
+        .course-cat {
+            display: inline-block; color: var(--accent-orange);
+            font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1.5px; margin-bottom: 10px;
+        }
+        .course-title {
+            font-family: 'Reem Kufi Fun';
+            font-size: 1.3rem; font-weight: 600; margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        .course-meta {
+            display: flex; gap: 18px; margin-bottom: 14px;
+            color: var(--text-secondary); font-size: 0.85rem;
+        }
+        .course-meta span { display: flex; align-items: center; gap: 5px; }
+        .course-meta i { color: var(--accent-orange); }
+        .course-desc {
+            color: var(--text-secondary); font-size: 0.9rem;
+            line-height: 1.7; margin-bottom: 20px;
+        }
+        .course-footer {
+            display: flex; align-items: center;
+            justify-content: space-between; padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+        }
+        .course-price {
+            font-family: 'Reem Kufi Fun';
+            font-size: 1.8rem; font-weight: 700; color: var(--accent-orange);
+        }
+        .course-price-sub { font-size: 0.8rem; color: var(--text-secondary); font-family: 'Noto Kufi Arabic'; }
+        .enroll-btn {
+            background: var(--gradient-fire); color: white;
+            padding: 11px 24px; border-radius: 50px; border: none;
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: 0.9rem; font-weight: 700; cursor: pointer;
+            transition: var(--trans); text-decoration: none;
+            display: inline-block;
+        }
+        .enroll-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(249,115,22,0.45); }
+        
+        /* ====== PRICING ====== */
+        .pricing-sec { padding: 120px 48px; }
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(2,1fr);
+            gap: 28px; max-width: 900px; margin: 0 auto;
+        }
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 30px; padding: 44px;
+            transition: var(--trans); position: relative; overflow: hidden;
+        }
+        .price-card.hot {
+            background: linear-gradient(135deg, rgba(249,115,22,0.09), rgba(232,184,75,0.05));
+            border-color: rgba(249,115,22,0.3);
+            transform: scale(1.04);
+            box-shadow: 0 20px 60px rgba(249,115,22,0.2);
+        }
+        .price-card:hover { transform: translateY(-10px); border-color: var(--accent-orange); }
+        .price-card.hot:hover { transform: scale(1.04) translateY(-10px); }
+        .hot-badge {
+            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            background: var(--gradient-fire); color: white;
+            padding: 7px 22px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+            box-shadow: 0 4px 16px rgba(249,115,22,0.4); white-space: nowrap;
+        }
+        .price-ico {
+            width: 68px; height: 68px;
+            background: rgba(249,115,22,0.1); border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 1.9rem; color: var(--accent-orange);
+        }
+        .price-card.hot .price-ico { background: var(--gradient-fire); color: white; box-shadow: 0 0 25px rgba(249,115,22,0.4); }
+        .price-name { font-family: 'Reem Kufi Fun'; font-size: 1.5rem; font-weight: 600; text-align: center; }
+        .price-desc { color: var(--text-secondary); font-size: 0.9rem; text-align: center; margin-top: 6px; }
+        .price-amt {
+            font-family: 'Reem Kufi Fun';
+            font-size: 3.8rem; font-weight: 700;
+            color: var(--text-primary); text-align: center; margin: 26px 0;
+        }
+        .price-amt span { font-size: 1rem; color: var(--text-secondary); font-family: 'Noto Kufi Arabic'; font-weight: 400; }
+        .price-feats { list-style: none; margin-bottom: 36px; }
+        .price-feats li {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 0; color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color); font-size: 0.92rem;
+        }
+        .price-feats li:last-child { border-bottom: none; }
+        .price-feats i { color: var(--accent-orange); font-size: 1rem; }
+        .price-btn {
+            width: 100%; padding: 16px; border-radius: 16px;
+            font-size: 1.05rem; font-weight: 700; border: none; cursor: pointer;
+            transition: var(--trans); font-family: 'Noto Kufi Arabic', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .price-card.hot .price-btn { background: var(--gradient-fire); color: white; box-shadow: 0 0 25px rgba(249,115,22,0.3); }
+        .price-card:not(.hot) .price-btn { background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .price-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(249,115,22,0.35); }
+        
+        /* ====== TESTIMONIALS ====== */
+        .testimonials-sec { padding: 100px 48px; }
+        .testi-wrap {
+            max-width: 900px; margin: 0 auto;
+            position: relative;
+        }
+        .testi-slide { display: none; }
+        .testi-slide.active { display: block; animation: fadeSlide 0.5s ease; }
+        @keyframes fadeSlide {
+            from { opacity:0; transform: translateY(20px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+        .testi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 28px; padding: 50px;
+            text-align: center;
+        }
+        .testi-quote {
+            font-size: 3.5rem; color: var(--accent-orange);
+            opacity: 0.3; margin-bottom: 16px; font-family: serif;
+            line-height: 1;
+        }
+        .testi-text {
+            font-size: 1.1rem; line-height: 1.9;
+            color: var(--text-secondary); margin-bottom: 30px;
+            font-style: italic;
+        }
+        .testi-avatar {
+            width: 70px; height: 70px; border-radius: 50%;
+            border: 2px solid var(--accent-orange);
+            margin: 0 auto 14px; overflow: hidden;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; color: white; font-family: 'Reem Kufi Fun';
+        }
+        .testi-name { font-family: 'Reem Kufi Fun'; font-size: 1.1rem; font-weight: 600; }
+        .testi-role { color: var(--accent-orange); font-size: 0.85rem; margin-top: 3px; }
+        .testi-dots {
+            display: flex; justify-content: center; gap: 8px; margin-top: 30px;
+        }
+        .testi-dot {
+            width: 8px; height: 8px; border-radius: 4px;
+            background: var(--border-color); cursor: pointer; transition: var(--trans);
+        }
+        .testi-dot.active { background: var(--accent-orange); width: 28px; }
+        
+        /* ====== FAQ ====== */
+        .faq-sec { padding: 120px 48px; max-width: 820px; margin: 0 auto; }
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px; margin-bottom: 14px;
+            overflow: hidden; transition: var(--trans);
+        }
+        .faq-item:hover { border-color: var(--border-glow); }
+        .faq-item.open { border-color: var(--accent-orange); background: rgba(249,115,22,0.04); }
+        .faq-q {
+            width:100%; padding: 22px 28px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: none; border: none; color: var(--text-primary);
+            font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            text-align: right; font-family: 'Noto Kufi Arabic', sans-serif;
+        }
+        .faq-ico {
+            width: 38px; height: 38px;
+            background: rgba(249,115,22,0.1); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--accent-orange); transition: var(--trans); flex-shrink: 0;
+        }
+        .faq-item.open .faq-ico { background: var(--accent-orange); color: white; transform: rotate(180deg); }
+        .faq-a {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .faq-a-inner {
+            padding: 0 28px 22px;
+            color: var(--text-secondary); line-height: 1.9;
+        }
+        
+        /* ====== CTA ====== */
+        .cta-sec {
+            padding: 120px 48px; text-align: center;
+        }
+        .cta-box {
+            max-width: 850px; margin: 0 auto;
+            background: linear-gradient(135deg, rgba(249,115,22,0.1), rgba(59,130,246,0.06));
+            border: 1px solid rgba(249,115,22,0.2);
+            border-radius: 44px; padding: 88px 70px;
+            position: relative; overflow: hidden;
+        }
+        .cta-ring {
+            position: absolute; top:50%; left:50%;
+            transform: translate(-50%,-50%);
+            border-radius: 50%; border: 1px solid rgba(249,115,22,0.1);
+            animation: ringExpand 4s ease-in-out infinite;
+        }
+        .cta-ring:nth-child(1) { width:300px; height:300px; animation-delay:0s; }
+        .cta-ring:nth-child(2) { width:500px; height:500px; animation-delay:1s; }
+        .cta-ring:nth-child(3) { width:700px; height:700px; animation-delay:2s; }
+        @keyframes ringExpand {
+            0% { opacity: 0.4; transform: translate(-50%,-50%) scale(0.8); }
+            100% { opacity: 0; transform: translate(-50%,-50%) scale(1.2); }
+        }
+        .cta-inner { position: relative; z-index: 2; }
+        .cta-title { font-family: 'Reem Kufi Fun'; font-size: 3.2rem; font-weight: 700; margin-bottom: 18px; }
+        .cta-desc { color: var(--text-secondary); font-size: 1.15rem; margin-bottom: 36px; max-width: 520px; margin-left: auto; margin-right: auto; }
+        .cta-checklist {
+            display: flex; justify-content: center; gap: 28px;
+            margin-bottom: 40px; flex-wrap: wrap;
+        }
+        .cta-check {
+            display: flex; align-items: center; gap: 7px;
+            color: var(--text-secondary); font-size: 0.9rem;
+        }
+        .cta-check i { color: #22c55e; }
+        
+        /* ====== FOOTER ====== */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 80px 48px 40px;
+            position: relative; z-index: 2;
+        }
+        .footer-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px; max-width: 1440px; margin: 0 auto 60px;
+        }
+        .foot-desc { color: var(--text-secondary); line-height: 1.9; margin: 18px 0 28px; }
+        .news-form { display: flex; gap: 10px; }
+        .news-input {
+            flex: 1; padding: 12px 18px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 12px; color: var(--text-primary);
+            font-family: inherit; outline: none; transition: var(--trans);
+        }
+        .news-input:focus { border-color: var(--accent-orange); }
+        .news-btn {
+            padding: 12px 20px; background: var(--gradient-fire);
+            border: none; border-radius: 12px; color: white; cursor: pointer; transition: var(--trans);
+        }
+        .news-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(249,115,22,0.35); }
+        .foot-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 22px; font-family: 'Reem Kufi Fun'; }
+        .foot-links { list-style: none; }
+        .foot-links li { margin-bottom: 13px; }
+        .foot-links a {
+            color: var(--text-secondary); text-decoration: none;
+            transition: var(--trans); display: flex; align-items: center; gap: 7px;
+        }
+        .foot-links a:hover { color: var(--accent-orange); padding-right: 4px; }
+        .socials { display: flex; gap: 10px; margin-top: 28px; }
+        .soc-a {
+            width: 44px; height: 44px;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary); text-decoration: none; transition: var(--trans);
+        }
+        .soc-a:hover { background: var(--accent-orange); border-color: var(--accent-orange); color: white; transform: translateY(-3px); }
+        .foot-bot {
+            border-top: 1px solid var(--border-color); padding-top: 28px;
+            text-align: center; color: var(--text-secondary); font-size: 0.88rem;
+            max-width: 1440px; margin: 0 auto;
+        }
+        
+        /* ====== MODAL ====== */
+        .modal-ov {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+            z-index: 9999; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: var(--trans);
+        }
+        .modal-ov.open { opacity:1; visibility: visible; }
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 30px; padding: 44px;
+            max-width: 500px; width: 92%;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--trans);
+        }
+        .modal-ov.open .modal { transform: scale(1) translateY(0); }
+        .modal-close {
+            position: absolute; top: 18px; left: 18px;
+            width: 38px; height: 38px;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary); cursor: pointer; transition: var(--trans);
+        }
+        .modal-close:hover { background: var(--accent-orange); color: white; border-color: var(--accent-orange); }
+        .modal-ico {
+            width: 78px; height: 78px; background: var(--gradient-fire);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 22px; font-size: 2rem; color: white; box-shadow: var(--shadow-fire);
+        }
+        .modal h3 { font-family: 'Reem Kufi Fun'; font-size: 1.45rem; font-weight: 700; text-align: center; margin-bottom: 14px; }
+        .modal-plan {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 20px; margin-bottom: 22px;
+        }
+        .modal-plan-top { display: flex; justify-content: space-between; margin-bottom: 14px; font-weight: 700; }
+        .modal-plan-price { color: var(--accent-orange); font-size: 1.4rem; font-family: 'Reem Kufi Fun'; }
+        .modal-feats { list-style: none; }
+        .modal-feats li { display: flex; align-items: center; gap: 9px; padding: 7px 0; color: var(--text-secondary); font-size: 0.88rem; }
+        .modal-feats i { color: var(--accent-orange); }
+        .modal-btn {
+            width: 100%; padding: 15px; border-radius: 14px;
+            font-size: 1rem; font-weight: 700; border: none; cursor: pointer;
+            transition: var(--trans); display: flex; align-items: center; justify-content: center; gap: 9px;
+            font-family: 'Noto Kufi Arabic', sans-serif; margin-bottom: 10px;
+        }
+        .modal-btn.primary { background: var(--gradient-fire); color: white; box-shadow: 0 0 20px rgba(249,115,22,0.3); }
+        .modal-btn.secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary); }
+        .modal-btn:hover { transform: translateY(-2px); }
+        
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+            .feat-grid { grid-template-columns: repeat(2,1fr); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero h1 { font-size: 3rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .feat-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .courses-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+            .sec-title { font-size: 2.2rem; }
+            .cta-box { padding: 50px 28px; }
+            .price-card.hot { transform: none; }
+            .feat-item.star { transform: none; }
+        }
+        
+        /* ====== PARALLAX ====== */
+        .parallax-el { will-change: transform; }
+        
+        /* ====== REVEAL ANIMATION ====== */
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        .reveal-delay-5 { transition-delay: 0.5s; }
+        
+        /* ====== MAGIC LINE DIVIDER ====== */
+        .magic-div {
+            display: flex; align-items: center; gap: 20px;
+            max-width: 1200px; margin: 0 auto 40px; opacity: 0.15;
+        }
+        .magic-div-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-orange), transparent); }
+        .magic-div-gem { color: var(--accent-orange); font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- Ambient -->
+<div class="ambient-bg">
+    <div class="amb amb-1"></div>
+    <div class="amb amb-2"></div>
+    <div class="amb amb-3"></div>
+</div>
+<div class="noise-overlay"></div>
+
+<!-- HEADER -->
+<header id="header">
+    <div class="hdr">
+        <a href="#" class="logo">
+            <div class="logo-orb"><i class="fas fa-mosque"></i></div>
+            <div class="logo-txt">Family <em>Institute</em></div>
+        </a>
+        <nav>
+            <a href="#levels" class="nav-a">المستويات</a>
+            <a href="#courses" class="nav-a">الباقات</a>
+            <a href="#features" class="nav-a">المميزات</a>
+            <a href="#pricing" class="nav-a">الأسعار</a>
+            <a href="#faq" class="nav-a">الأسئلة</a>
+            <a href="#contact" class="nav-a nav-cta">ابدأ الآن</a>
+        </nav>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <canvas id="webgl-canvas"></canvas>
+    <div class="arabic-deco arabic-deco-1">﷽</div>
+    <div class="arabic-deco arabic-deco-2">بسم</div>
+    <div class="arabic-deco arabic-deco-3">الله</div>
+    
+    <div class="hero-inner">
+        <div class="hero-badge">
+            <div class="badge-dot"></div>
+            <span>المنصة الأولى لتعليم القرآن لغير الناطقين بالعربية</span>
+        </div>
+        <h1>
+            تعلم <span class="fire-word" data-text="القرآن الكريم">القرآن الكريم</span><br>
+            بأسلوب عصري احترافي
+        </h1>
+        <p class="hero-sub">
+            انضم إلى آلاف الطلاب حول العالم في رحلة تعليمية فريدة تجمع بين الأصالة والحداثة، مع معلمين متخصصين ومنهج مدروس
+        </p>
+        <div class="hero-btns">
+            <a href="#pricing" class="btn btn-fire">
+                <span>ابدأ رحلتك الآن</span>
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <a href="#courses" class="btn btn-ghost">
+                <i class="fas fa-book-open"></i>
+                <span>استعرض الباقات</span>
+            </a>
+        </div>
+    </div>
+    
+    <div class="scroll-indicator">
+        <span>اكتشف</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-sec" id="stats">
+    <div class="stats-grid">
+        <div class="stat-card reveal reveal-delay-1">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-num" data-target="15000">0</div>
+            <div class="stat-lbl">طالب مسجل</div>
+        </div>
+        <div class="stat-card reveal reveal-delay-2">
+            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-num" data-target="850">0</div>
+            <div class="stat-lbl">دورة تعليمية</div>
+        </div>
+        <div class="stat-card reveal reveal-delay-3">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-num" data-target="98">0<em>%</em></div>
+            <div class="stat-lbl">نسبة الرضا</div>
+        </div>
+        <div class="stat-card reveal reveal-delay-4">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-num" data-target="1250">0</div>
+            <div class="stat-lbl">طالب نجح</div>
+        </div>
+    </div>
+</section>
+
+<!-- LEVELS -->
+<section class="levels-sec" id="levels">
+    <div class="sec-hdr">
+        <span class="sec-tag">المنهج التعليمي</span>
+        <h2 class="sec-title">نظام الـ<em>٥ مستويات</em></h2>
+        <p class="sec-desc">رحلة مدروسة من الصفر للإتقان، كل مستوى يبني على ما قبله بطريقة علمية مثبتة</p>
+    </div>
+    
+    <div class="levels-wrap">
+        <div class="lvl-card parallax-el reveal" data-speed="0.05">
+            <div class="lvl-num">01</div>
+            <span class="lvl-dur">أسبوع واحد</span>
+            <h3 class="lvl-title">مقدمة وأساسيات</h3>
+            <p class="lvl-desc">التعرف على الحروف والأصوات العربية، بناء القاعدة الصوتية الصحيحة من البداية.</p>
+            <div class="lvl-bar"><div class="lvl-bar-fill" style="width:20%"></div></div>
+        </div>
+        <div class="lvl-card parallax-el reveal reveal-delay-1" data-speed="0.07">
+            <div class="lvl-num">02</div>
+            <span class="lvl-dur">٣ أسابيع</span>
+            <h3 class="lvl-title">أحكام التجويد</h3>
+            <p class="lvl-desc">تعلم أحكام التجويد الأساسية وتطبيقها على القرآن الكريم بشكل صحيح ومتقن.</p>
+            <div class="lvl-bar"><div class="lvl-bar-fill" style="width:40%"></div></div>
+        </div>
+        <div class="lvl-card parallax-el reveal reveal-delay-2" data-speed="0.04">
+            <div class="lvl-num">03</div>
+            <span class="lvl-dur">٤ أسابيع</span>
+            <h3 class="lvl-title">التلاوة التفاعلية</h3>
+            <p class="lvl-desc">الممارسة المكثفة في تلاوة سور وآيات مختارة مع تصحيح فوري من معلم متخصص.</p>
+            <div class="lvl-bar"><div class="lvl-bar-fill" style="width:60%"></div></div>
+        </div>
+        <div class="lvl-card parallax-el reveal reveal-delay-3" data-speed="0.06">
+            <div class="lvl-num">04</div>
+            <span class="lvl-dur">٣ أسابيع</span>
+            <h3 class="lvl-title">الفهم والتدبر</h3>
+            <p class="lvl-desc">فهم معاني الآيات والسور مع ربطها بالحياة اليومية وتطبيق تعاليمها.</p>
+            <div class="lvl-bar"><div class="lvl-bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="lvl-card parallax-el reveal reveal-delay-4" data-speed="0.05">
+            <div class="lvl-num">05</div>
+            <span class="lvl-dur">٤ أسابيع</span>
+            <h3 class="lvl-title">الإتقان الكامل</h3>
+            <p class="lvl-desc">تحقيق مستوى التلاوة الاحترافية مع شهادة إتمام معتمدة وانضمام للمجموعات المتقدمة.</p>
+            <div class="lvl-bar"><div class="lvl-bar-fill" style="width:100%"></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- COURSES / PACKAGES -->
+<section class="courses-sec" id="courses">
+    <div class="sec-hdr">
+        <span class="sec-tag">باقاتنا التعليمية</span>
+        <h2 class="sec-title">اختر <em>الباقة المناسبة</em> لك</h2>
+        <p class="sec-desc">دورات متخصصة تناسب جميع الأعمار والمستويات، مع متابعة شخصية من معلمين محترفين</p>
+    </div>
+    
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">جميع الباقات</button>
+        <button class="filter-btn" data-filter="kids">للأطفال</button>
+        <button class="filter-btn" data-filter="adults">للبالغين</button>
+        <button class="filter-btn" data-filter="beginners">للمبتدئين</button>
+        <button class="filter-btn" data-filter="advanced">للمتقدمين</button>
+    </div>
+    
+    <div class="courses-grid">
+        <!-- Card 1 -->
+        <div class="course-card reveal" data-category="kids beginners">
+            <div class="course-img">
+                <img src="https://images.unsplash.com/photo-1587617425953-9075d28b8c46?q=80&w=800&auto=format&fit=crop" alt="أساسيات القرآن للأطفال" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\'course-img-fallback\'>﷽</div>'">
+                <div class="course-badge">للأطفال</div>
+            </div>
+            <div class="course-body">
+                <span class="course-cat">أطفال | مبتدئين</span>
+                <h3 class="course-title">أساسيات القرآن للأطفال</h3>
+                <div class="course-meta">
+                    <span><i class="fas fa-user"></i> ٥–١٢ سنة</span>
+                    <span><i class="fas fa-clock"></i> ١٢ أسبوع</span>
+                    <span><i class="fas fa-signal"></i> مبتدئ</span>
+                </div>
+                <p class="course-desc">برنامج ممتع وتفاعلي لتعليم الأطفال أساسيات القرآن الكريم، مع التركيز على الحفظ والتلاوة الصحيحة بأسلوب يحبه الأطفال.</p>
+                <div class="course-footer">
+                    <div>
+                        <div class="course-price">$99</div>
+                        <div class="course-price-sub">كامل البرنامج</div>
+                    </div>
+                    <a href="https://flawless-banjo-e78.notion.site/229acf3ef90180dc844effea5cfad832?pvs=105" target="_blank" class="enroll-btn">سجل الآن</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 2 -->
+        <div class="course-card reveal reveal-delay-1" data-category="adults beginners">
+            <div class="course-img">
+                <div class="course-img-fallback" style="background: linear-gradient(135deg,#1a0a00,#3d1a00);">
+                    <span style="font-size:5rem;color:rgba(249,115,22,0.4);">بسم</span>
+                </div>
+                <div class="course-badge">للمبتدئين</div>
+            </div>
+            <div class="course-body">
+                <span class="course-cat">بالغون | مبتدئين</span>
+                <h3 class="course-title">القرآن للمبتدئين</h3>
+                <div class="course-meta">
+                    <span><i class="fas fa-user"></i> +١٣ سنة</span>
+                    <span><i class="fas fa-clock"></i> ١٦ أسبوع</span>
+                    <span><i class="fas fa-signal"></i> مبتدئ</span>
+                </div>
+                <p class="course-desc">دورة شاملة للمبتدئين لتعلم قراءة القرآن من الصفر، مع أحكام التجويد الأساسية وفهم المعاني العامة.</p>
+                <div class="course-footer">
+                    <div>
+                        <div class="course-price">$149</div>
+                        <div class="course-price-sub">كامل البرنامج</div>
+                    </div>
+                    <a href="https://flawless-banjo-e78.notion.site/coursepolicies?source=copy_link" target="_blank" class="enroll-btn">سجل الآن</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 3 -->
+        <div class="course-card reveal reveal-delay-2" data-category="adults advanced">
+            <div class="course-img">
+                <div class="course-img-fallback" style="background: linear-gradient(135deg,#0a001a,#1a0035);">
+                    <span style="font-size:4rem;color:rgba(232,184,75,0.4);">تفسير</span>
+                </div>
+                <div class="course-badge">للمتقدمين</div>
+            </div>
+            <div class="course-body">
+                <span class="course-cat">بالغون | متقدمين</span>
+                <h3 class="course-title">تفسير القرآن الكريم</h3>
+                <div class="course-meta">
+                    <span><i class="fas fa-user"></i> +١٨ سنة</span>
+                    <span><i class="fas fa-clock"></i> ٢٤ أسبوع</span>
+                    <span><i class="fas fa-signal"></i> متقدم</span>
+                </div>
+                <p class="course-desc">دراسة متعمقة لتفسير القرآن، مع التركيز على فهم المعاني والأحكام الشرعية ودروس الحياة من الآيات.</p>
+                <div class="course-footer">
+                    <div>
+                        <div class="course-price">$199</div>
+                        <div class="course-price-sub">كامل البرنامج</div>
+                    </div>
+                    <button class="enroll-btn" onclick="openModal('advanced')">سجل الآن</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 4 -->
+        <div class="course-card reveal reveal-delay-3" data-category="adults advanced">
+            <div class="course-img">
+                <div class="course-img-fallback" style="background: linear-gradient(135deg,#001a0a,#003520);">
+                    <span style="font-size:3.5rem;color:rgba(34,197,94,0.4);">تجويد</span>
+                </div>
+                <div class="course-badge">للمتقدمين</div>
+            </div>
+            <div class="course-body">
+                <span class="course-cat">بالغون | متقدمين</span>
+                <h3 class="course-title">إتقان أحكام التجويد</h3>
+                <div class="course-meta">
+                    <span><i class="fas fa-user"></i> +١٦ سنة</span>
+                    <span><i class="fas fa-clock"></i> ٢٠ أسبوع</span>
+                    <span><i class="fas fa-signal"></i> متقدم</span>
+                </div>
+                <p class="course-desc">دورة متخصصة في إتقان أحكام التجويد مع تطبيقات عملية على القرآن بإشراف مشايخ متخصصين.</p>
+                <div class="course-footer">
+                    <div>
+                        <div class="course-price">$179</div>
+                        <div class="course-price-sub">كامل البرنامج</div>
+                    </div>
+                    <button class="enroll-btn" onclick="openModal('advanced')">سجل الآن</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 5 -->
+        <div class="course-card reveal reveal-delay-1" data-category="kids">
+            <div class="course-img">
+                <div class="course-img-fallback" style="background: linear-gradient(135deg,#1a0a10,#350015);">
+                    <span style="font-size:3.5rem;color:rgba(249,115,22,0.4);">قصص</span>
+                </div>
+                <div class="course-badge">للأطفال</div>
+            </div>
+            <div class="course-body">
+                <span class="course-cat">أطفال</span>
+                <h3 class="course-title">قصص القرآن للأطفال</h3>
+                <div class="course-meta">
+                    <span><i class="fas fa-user"></i> ٧–١٥ سنة</span>
+                    <span><i class="fas fa-clock"></i> ٨ أسابيع</span>
+                    <span><i class="fas fa-signal"></i> متوسط</span>
+                </div>
+                <p class="course-desc">رحلة شيقة عبر قصص القرآن مقدمة بطريقة تفاعلية للأطفال مع استخلاص الدروس والعبر.</p>
+                <div class="course-footer">
+                    <div>
+                        <div class="course-price">$79</div>
+                        <div class="course-price-sub">كامل البرنامج</div>
+                    </div>
+                    <button class="enroll-btn" onclick="openModal('kids')">سجل الآن</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 6 -->
+        <div class="course-card reveal reveal-delay-2" data-category="adults beginners">
+            <div class="course-img">
+                <div class="course-img-fallback" style="background: linear-gradient(135deg,#001020,#002040);">
+                    <span style="font-size:3.5rem;color:rgba(59,130,246,0.4);">عربي</span>
+                </div>
+                <div class="course-badge">للمبتدئين</div>
+            </div>
+            <div class="course-body">
+                <span class="course-cat">بالغون | مبتدئين</span>
+                <h3 class="course-title">اللغة العربية للقرآن</h3>
+                <div class="course-meta">
+                    <span><i class="fas fa-user"></i> +١٣ سنة</span>
+                    <span><i class="fas fa-clock"></i> ١٢ أسبوع</span>
+                    <span><i class="fas fa-signal"></i> مبتدئ</span>
+                </div>
+                <p class="course-desc">تعلم أساسيات اللغة العربية لفهم القرآن مع التركيز على المفردات والتراكيب القرآنية الشائعة.</p>
+                <div class="course-footer">
+                    <div>
+                        <div class="course-price">$129</div>
+                        <div class="course-price-sub">كامل البرنامج</div>
+                    </div>
+                    <button class="enroll-btn" onclick="openModal('beginners')">سجل الآن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-sec" id="features">
+    <div class="sec-hdr">
+        <span class="sec-tag">لماذا نحن</span>
+        <h2 class="sec-title">ما يجعل <em>Family Institute</em> مختلفاً</h2>
+    </div>
+    <div class="feat-grid">
+        <div class="feat-item reveal">
+            <div class="feat-ico"><i class="fas fa-brain"></i></div>
+            <h3>منهج علمي مثبت</h3>
+            <p>نظام تعليمي مبني على أحدث أبحاث علم الأعصاب في اكتساب اللغات، مع تخصيص المحتوى لكل متعلم.</p>
+            <a href="#" class="feat-link">اكتشف المزيد <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="feat-item star reveal reveal-delay-1">
+            <div class="feat-ico"><i class="fas fa-headset"></i></div>
+            <h3>متابعة شخصية ٢٤/٧</h3>
+            <p>فريق متخصص يرافقك في كل خطوة، مع جلسات فردية وتغذية راجعة فورية على أدائك.</p>
+            <a href="#" class="feat-link">اكتشف المزيد <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="feat-item reveal reveal-delay-2">
+            <div class="feat-ico"><i class="fas fa-users"></i></div>
+            <h3>مجتمع تفاعلي عالمي</h3>
+            <p>انضم لمجتمع من المتعلمين حول العالم، تشارك التحديات والإنجازات وتتعلم من تجارب الآخرين.</p>
+            <a href="#" class="feat-link">اكتشف المزيد <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="feat-item reveal reveal-delay-1">
+            <div class="feat-ico"><i class="fas fa-chart-line"></i></div>
+            <h3>نتائج سريعة مضمونة</h3>
+            <p>نضمن تقدماً ملموساً خلال ٣٠ يوماً أو نسترد المبلغ كاملاً، نظامنا مجرب مع آلاف المتعلمين.</p>
+            <a href="#" class="feat-link">اكتشف المزيد <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="feat-item reveal reveal-delay-2">
+            <div class="feat-ico"><i class="fas fa-map-marked-alt"></i></div>
+            <h3>خطة مخصصة لك</h3>
+            <p>نقيّم مستواك ونصمم خطة تعليمية تتكيف مع سرعتك وأسلوب تعلمك الفريد.</p>
+            <a href="#" class="feat-link">اكتشف المزيد <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="feat-item reveal reveal-delay-3">
+            <div class="feat-ico"><i class="fas fa-infinity"></i></div>
+            <h3>محتوى متجدد دائماً</h3>
+            <p>تحديثات مستمرة للمحتوى بأحدث الأساليب والتقنيات، مع إضافة مواد جديدة كل شهر.</p>
+            <a href="#" class="feat-link">اكتشف المزيد <i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-sec" id="pricing">
+    <div class="sec-hdr">
+        <span class="sec-tag">استثمر في نفسك</span>
+        <h2 class="sec-title">اختر <em>باقتك</em></h2>
+        <p class="sec-desc">من البداية للإتقان في نظام واضح، خطة محددة، ومتابعة مستمرة</p>
+    </div>
+    
+    <div style="text-align:center; margin-bottom:40px;">
+        <div class="hero-badge" style="display:inline-flex;">
+            <i class="fas fa-gift" style="color:var(--accent-gold)"></i>
+            <span>عرض محدود — ١٠ أماكن فقط</span>
+        </div>
+    </div>
+    
+    <div class="pricing-grid">
+        <div class="price-card hot reveal">
+            <div class="hot-badge">⭐ الأكثر طلباً</div>
+            <div class="price-ico"><i class="fas fa-bolt"></i></div>
+            <div class="price-name">الدفعة الواحدة</div>
+            <div class="price-desc">أفضل قيمة مع هدايا حصرية</div>
+            <div class="price-amt">5,000 <span>جنيه</span></div>
+            <ul class="price-feats">
+                <li><i class="fas fa-check-circle"></i> وصول مدى الحياة لكل المواد</li>
+                <li><i class="fas fa-check-circle"></i> جروب المتابعة مدى الحياة</li>
+                <li><i class="fas fa-check-circle"></i> اللقاءات الشهرية مع المعلمين</li>
+                <li><i class="fas fa-check-circle"></i> التحديثات المستقبلية مجاناً</li>
+                <li><i class="fas fa-check-circle"></i> جلسة خاصة ١ على ١</li>
+                <li><i class="fas fa-check-circle"></i> هدايا حصرية إضافية</li>
+            </ul>
+            <button class="price-btn" onclick="openModal('full')">
+                <span>اختر هذا العرض</span>
+                <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+        
+        <div class="price-card reveal reveal-delay-1">
+            <div class="price-ico"><i class="fas fa-clock"></i></div>
+            <div class="price-name">التقسيط المريح</div>
+            <div class="price-desc">مرونة في الدفع بنفس المميزات</div>
+            <div class="price-amt">2,000 <span>× ٥ شهور</span></div>
+            <ul class="price-feats">
+                <li><i class="fas fa-check-circle"></i> وصول مدى الحياة لكل المواد</li>
+                <li><i class="fas fa-check-circle"></i> جروب المتابعة مدى الحياة</li>
+                <li><i class="fas fa-check-circle"></i> اللقاءات الشهرية مع المعلمين</li>
+                <li><i class="fas fa-check-circle"></i> التحديثات المستقبلية مجاناً</li>
+                <li><i class="fas fa-check-circle"></i> دفعة أولى ٢٠٠٠ جنيه فقط</li>
+                <li><i class="fas fa-check-circle"></i> دفع بالتقسيط المريح</li>
+            </ul>
+            <button class="price-btn" onclick="openModal('installment')">
+                <span>اختر هذا النظام</span>
+                <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div style="text-align:center; margin-top:38px;">
+        <div class="hero-badge" style="display:inline-flex;">
+            <i class="fas fa-shield-alt"></i>
+            <span>٧ أيام تجربة — ضمان استرداد كامل</span>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-sec">
+    <div class="sec-hdr">
+        <span class="sec-tag">آراء طلابنا</span>
+        <h2 class="sec-title">ماذا يقول <em>طلابنا؟</em></h2>
+    </div>
+    
+    <div class="testi-wrap">
+        <div class="testi-slide active">
+            <div class="testi-card">
+                <div class="testi-quote">"</div>
+                <p class="testi-text">ساعدني Family Institute على تعلم القرآن الكريم بطريقة سهلة وممتعة. المعلمون متخصصون وطرق التدريس ممتازة. تقدمت كثيراً خلال أسابيع قليلة وأنا ممتن جداً.</p>
+                <div class="testi-avatar">أ</div>
+                <div class="testi-name">أحمد محمد</div>
+                <div class="testi-role">طالب في دورة التجويد</div>
+            </div>
+        </div>
+        <div class="testi-slide">
+            <div class="testi-card">
+                <div class="testi-quote">"</div>
+                <p class="testi-text">أطفالي يحبون دروس القرآن في المعهد. الطريقة التفاعلية جعلتهم يتشوقون لكل حصة ويحفظون بسهولة وسرور. أنصح كل أم بالتسجيل.</p>
+                <div class="testi-avatar">س</div>
+                <div class="testi-name">سارة عبد الله</div>
+                <div class="testi-role">والدة طالبين</div>
+            </div>
+        </div>
+        <div class="testi-slide">
+            <div class="testi-card">
+                <div class="testi-quote">"</div>
+                <p class="testi-text">كشخص غير ناطق بالعربية، وجدت أن منهج المعهد ساعدني كثيراً على فهم القرآن وتلاوته بشكل صحيح. الفريق دائماً متواجد للمساعدة.</p>
+                <div class="testi-avatar">م</div>
+                <div class="testi-name">محمد خان</div>
+                <div class="testi-role">طالب من باكستان</div>
+            </div>
+        </div>
+        
+        <div class="testi-dots">
+            <div class="testi-dot active" data-idx="0"></div>
+            <div class="testi-dot" data-idx="1"></div>
+            <div class="testi-dot" data-idx="2"></div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-sec" id="faq">
+    <div class="sec-hdr">
+        <span class="sec-tag">هل لديك أسئلة؟</span>
+        <h2 class="sec-title">الأسئلة <em>الشائعة</em></h2>
+        <p class="sec-desc">إجابات على أكثر الأسئلة التي تخطر على بالك</p>
+    </div>
+    
+    <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+            <span>هل الكورس مناسب للمبتدئين تماماً؟</span>
+            <div class="faq-ico"><i class="fas fa-chevron-down"></i></div>
+        </button>
+        <div class="faq-a">
+            <div class="faq-a-inner">نعم، دوراتنا مصممة للمبتدئين وتبدأ من الصفر المطلق. لا تحتاج أي خلفية عن العربية أو القرآن، نظامنا يأخذك خطوة بخطوة حتى الإتقان.</div>
+        </div>
+    </div>
+    
+    <div class="faq-item reveal reveal-delay-1">
+        <button class="faq-q" onclick="toggleFaq(this)">
+            <span>كم من الوقت أحتاج يومياً للتعلم؟</span>
+            <div class="faq-ico"><i class="fas fa-chevron-down"></i></div>
+        </button>
+        <div class="faq-a">
+            <div class="faq-a-inner">ننصح بـ ٣٠–٤٥ دقيقة يومياً للحصول على أفضل النتائج. نظامنا مرن ويتكيف مع جدولك، المهم الاستمرارية والانتظام.</div>
+        </div>
+    </div>
+    
+    <div class="faq-item reveal reveal-delay-2">
+        <button class="faq-q" onclick="toggleFaq(this)">
+            <span>كيف تتم المتابعة والتواصل مع المعلمين؟</span>
+            <div class="faq-ico"><i class="fas fa-chevron-down"></i></div>
+        </button>
+        <div class="faq-a">
+            <div class="faq-a-inner">لدينا فريق متخصص للمتابعة ٢٤/٧ عبر واتساب وتيليجرام. كما يوجد جروبات خاصة للطلاب للنقاش والتواصل المستمر مع المعلمين والزملاء.</div>
+        </div>
+    </div>
+    
+    <div class="faq-item reveal reveal-delay-1">
+        <button class="faq-q" onclick="toggleFaq(this)">
+            <span>هل هناك ضمان للنتائج؟</span>
+            <div class="faq-ico"><i class="fas fa-chevron-down"></i></div>
+        </button>
+        <div class="faq-a">
+            <div class="faq-a-inner">نعم، نقدم ضمان استرداد كامل خلال ٧ أيام إذا لم تكن راضياً. كما نضمن لك التقدم الواضح إذا التزمت بالبرنامج المحدد.</div>
+        </div>
+    </div>
+    
+    <div class="faq-item reveal reveal-delay-2" style="border-color:rgba(249,115,22,0.3); background:rgba(249,115,22,0.03);">
+        <button class="faq-q" onclick="toggleFaq(this)">
+            <span>هل يمكنني التقسيط؟</span>
+            <div class="faq-ico"><i class="fas fa-chevron-down"></i></div>
+        </button>
+        <div class="faq-a">
+            <div class="faq-a-inner">نعم، نوفر نظام تقسيط مريح على ٥ دفعات شهرية (٢٠٠٠ جنيه للدفعة). الدفعة الأولى فقط تكفي للبدء فوراً والاستفادة من جميع المزايا.</div>
+        </div>
+    </div>
+    
+    <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+            <span>هل المحتوى متاح مدى الحياة؟</span>
+            <div class="faq-ico"><i class="fas fa-chevron-down"></i></div>
+        </button>
+        <div class="faq-a">
+            <div class="faq-a-inner">نعم، بمجرد الاشتراك تحصل على وصول مدى الحياة لجميع المواد بما في ذلك التحديثات المستقبلية والمحتوى الجديد.</div>
+        </div>
+    </div>
+    
+    <div style="text-align:center; margin-top:48px;" class="reveal">
+        <div class="feat-item" style="display:inline-flex; align-items:center; gap:24px; padding:22px 36px; border-radius:20px;">
+            <div style="text-align:right;">
+                <div style="font-weight:700; margin-bottom:4px;">لم تجد إجابة لسؤالك؟</div>
+                <div style="color:var(--text-secondary); font-size:0.88rem;">فريقنا جاهز للمساعدة الآن</div>
+            </div>
+            <a href="#" class="btn btn-fire" style="margin:0; white-space:nowrap;">
+                <i class="fab fa-whatsapp"></i>
+                <span>تواصل عبر واتساب</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec" id="contact">
+    <div class="cta-box">
+        <div class="cta-ring"></div>
+        <div class="cta-ring"></div>
+        <div class="cta-ring"></div>
+        <div class="cta-inner">
+            <h2 class="cta-title">جاهز للتحول؟</h2>
+            <p class="cta-desc">انضم لآلاف المتعلمين الذين غيّروا علاقتهم بالقرآن الكريم من خلال Family Institute</p>
+            <div class="cta-checklist">
+                <div class="cta-check"><i class="fas fa-check-circle"></i><span>ضمان استرداد ٧ أيام</span></div>
+                <div class="cta-check"><i class="fas fa-check-circle"></i><span>وصول مدى الحياة</span></div>
+                <div class="cta-check"><i class="fas fa-check-circle"></i><span>تحديثات مجانية</span></div>
+            </div>
+            <a href="#pricing" class="btn btn-fire" style="font-size:1.1rem; padding:18px 48px;">
+                <span>ابدأ الآن</span>
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-grid">
+        <div>
+            <div class="logo-txt" style="font-size:1.8rem; font-family:'Reem Kufi Fun';">Family <em style="color:var(--accent-orange);font-style:normal">Institute</em></div>
+            <p class="foot-desc">منصة متخصصة في تعليم القرآن الكريم لغير الناطقين بالعربية، نسعى لنشر تعاليم القرآن بطرق عصرية واحترافية.</p>
+            <div class="news-form">
+                <input class="news-input" type="email" placeholder="بريدك الإلكتروني">
+                <button class="news-btn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="socials">
+                <a href="https://www.facebook.com/share/ANWmeNaNNQLSWUh8/" class="soc-a"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="soc-a"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.instagram.com/familyinstitute1" class="soc-a"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="soc-a"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="soc-a"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+        <div>
+            <h4 class="foot-title">روابط سريعة</h4>
+            <ul class="foot-links">
+                <li><a href="#">عن المعهد</a></li>
+                <li><a href="#courses">الباقات والدورات</a></li>
+                <li><a href="#pricing">الأسعار</a></li>
+                <li><a href="#">قصص النجاح</a></li>
+                <li><a href="#">المدونة</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="foot-title">تواصل معنا</h4>
+            <ul class="foot-links">
+                <li><a href="#"><i class="fab fa-whatsapp"></i> واتساب</a></li>
+                <li><a href="#"><i class="fab fa-telegram"></i> تيليجرام</a></li>
+                <li><a href="https://www.instagram.com/familyinstitute1"><i class="fab fa-instagram"></i> إنستغرام</a></li>
+                <li><a href="https://www.facebook.com/share/ANWmeNaNNQLSWUh8/"><i class="fab fa-facebook"></i> فيسبوك</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="foot-title" style="color:var(--accent-orange);">Family Institute</h4>
+            <p style="color:var(--text-secondary); font-size:0.88rem; line-height:1.9;">
+                نظام متكامل لتعليم القرآن الكريم من الصفر حتى الإتقان، مع متابعة شخصية ومجتمع تفاعلي عالمي.
+            </p>
+        </div>
+    </div>
+    <div class="foot-bot">
+        <p>© 2024 Family Institute. جميع الحقوق محفوظة.</p>
+    </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modalOv">
+    <div class="modal" style="position:relative;">
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-ico"><i class="fas fa-gift"></i></div>
+        <h3>خطوة أخيرة لبدء رحلتك</h3>
+        <p style="text-align:center; color:var(--text-secondary); margin-bottom:22px;">سيتم توجيهك لواتساب لإتمام الإجراءات</p>
+        <div class="modal-plan">
+            <div class="modal-plan-top">
+                <span id="modalName">الدفعة الواحدة</span>
+                <span class="modal-plan-price" id="modalPrice">5,000 جنيه</span>
+            </div>
+            <ul class="modal-feats">
+                <li><i class="fas fa-check"></i> وصول مدى الحياة للمواد</li>
+                <li><i class="fas fa-check"></i> جلسة خاصة ١ على ١</li>
+                <li><i class="fas fa-check"></i> شهادة معتمدة عند الإتمام</li>
+                <li><i class="fas fa-check"></i> هدايا حصرية إضافية</li>
+            </ul>
+        </div>
+        <button class="modal-btn primary"><i class="fab fa-whatsapp"></i><span>تواصل عبر واتساب</span></button>
+        <button class="modal-btn secondary" onclick="closeModal()"><span>تراجع</span></button>
+    </div>
+</div>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+    
+    // ====== CUSTOM CURSOR ======
+    const cursor = document.getElementById('cursor');
+    const follower = document.getElementById('cursorFollower');
+    let mx = 0, my = 0;
+    
+    document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.left = mx + 'px';
+        cursor.style.top = my + 'px';
+    });
+    
+    function animateFollower() {
+        const fx = parseFloat(follower.style.left || '0');
+        const fy = parseFloat(follower.style.top || '0');
+        follower.style.left = (fx + (mx - fx) * 0.12) + 'px';
+        follower.style.top = (fy + (my - fy) * 0.12) + 'px';
+        requestAnimationFrame(animateFollower);
+    }
+    animateFollower();
+    
+    document.querySelectorAll('a, button, .lvl-card, .course-card').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursor.style.width = '20px'; cursor.style.height = '20px';
+            follower.style.width = '54px'; follower.style.height = '54px';
+        });
+        el.addEventListener('mouseleave', () => {
+            cursor.style.width = '12px'; cursor.style.height = '12px';
+            follower.style.width = '36px'; follower.style.height = '36px';
+        });
+    });
+    
+    // ====== HEADER SCROLL ======
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+        header.classList.toggle('scrolled', window.scrollY > 80);
+    }, { passive: true });
+    
+    // ====== WEBGL PARTICLES ======
+    (function initWebGL() {
+        const canvas = document.getElementById('webgl-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        
+        const COUNT = 150;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(COUNT * 3);
+        for (let i = 0; i < COUNT * 3; i++) pos[i] = (Math.random() - 0.5) * 14;
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        
+        const mat = new THREE.PointsMaterial({ size: 0.025, color: 0xf97316, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending });
+        const particles = new THREE.Points(geo, mat);
+        scene.add(particles);
+        
+        // Connection lines
+        const lineMat = new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.08 });
+        for (let i = 0; i < 30; i++) {
+            const lGeo = new THREE.BufferGeometry();
+            const lPos = new Float32Array(6);
+            for (let j = 0; j < 6; j++) lPos[j] = (Math.random() - 0.5) * 12;
+            lGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+            scene.add(new THREE.Line(lGeo, lineMat));
+        }
+        
+        camera.position.z = 4;
+        let mx = 0, my = 0;
+        document.addEventListener('mousemove', e => {
+            mx = (e.clientX / innerWidth) * 2 - 1;
+            my = -(e.clientY / innerHeight) * 2 + 1;
+        });
+        
+        const clock = new THREE.Clock();
+        function tick() {
+            requestAnimationFrame(tick);
+            const t = clock.getElapsedTime();
+            particles.rotation.y = t * 0.04 + mx * 0.3;
+            particles.rotation.x = my * 0.15;
+            renderer.render(scene, camera);
+        }
+        tick();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = innerWidth / innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(innerWidth, innerHeight);
+        });
+    })();
+    
+    // ====== PARALLAX ======
+    window.addEventListener('scroll', () => {
+        const sy = window.scrollY;
+        document.querySelectorAll('.parallax-el').forEach(el => {
+            const speed = parseFloat(el.dataset.speed || '0.05');
+            el.style.transform = `translateY(${sy * speed}px)`;
+        });
+        document.querySelectorAll('.arabic-deco').forEach((el, i) => {
+            el.style.transform = `translateY(${sy * (i % 2 === 0 ? 0.08 : -0.06)}px)`;
+        });
+    }, { passive: true });
+    
+    // ====== STATS COUNTER ======
+    document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+        ScrollTrigger.create({
+            trigger: el, start: 'top 88%', once: true,
+            onEnter: () => {
+                const target = parseInt(el.getAttribute('data-target'));
+                const isPercent = el.innerHTML.includes('<em>%</em>');
+                gsap.to({ val: 0 }, {
+                    val: target, duration: 2.2, ease: 'power2.out',
+                    onUpdate: function() {
+                        const v = Math.ceil(this.targets()[0].val);
+                        el.innerHTML = v.toLocaleString('ar-EG') + (isPercent ? '<em>%</em>' : '');
+                    }
+                });
+            }
+        });
+    });
+    
+    // ====== REVEAL ANIMATIONS ======
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+        });
+    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    
+    // ====== LEVEL PROGRESS BARS ======
+    document.querySelectorAll('.lvl-bar-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        ScrollTrigger.create({
+            trigger: bar, start: 'top 88%', once: true,
+            onEnter: () => { setTimeout(() => bar.style.width = w, 200); }
+        });
+    });
+    
+    // ====== GSAP HERO ENTRANCE ======
+    gsap.fromTo('.hero-badge', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, delay: 0.2, ease: 'power3.out' });
+    gsap.fromTo('.hero h1', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, delay: 0.4, ease: 'power3.out' });
+    gsap.fromTo('.hero-sub', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, delay: 0.6, ease: 'power3.out' });
+    gsap.fromTo('.hero-btns', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, delay: 0.8, ease: 'power3.out' });
+    
+    // ====== COURSES FILTER ======
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+            document.querySelectorAll('.course-card').forEach(card => {
+                const match = filter === 'all' || card.dataset.category.includes(filter);
+                if (match) {
+                    card.style.display = 'block';
+                    gsap.fromTo(card, { opacity: 0, y: 25 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
+                } else {
+                    gsap.to(card, { opacity: 0, y: 15, duration: 0.3, onComplete: () => card.style.display = 'none' });
+                }
+            });
+        });
+    });
+    
+    // ====== FAQ ======
+    function toggleFaq(btn) {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-a');
+        const isOpen = item.classList.contains('open');
+        
+        document.querySelectorAll('.faq-item.open').forEach(i => {
+            i.classList.remove('open');
+            i.querySelector('.faq-a').style.maxHeight = '0';
+        });
+        
+        if (!isOpen) {
+            item.classList.add('open');
+            answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+    }
+    
+    // ====== TESTIMONIALS ======
+    let currentTesti = 0;
+    const slides = document.querySelectorAll('.testi-slide');
+    const dots = document.querySelectorAll('.testi-dot');
+    
+    function showSlide(idx) {
+        slides[currentTesti].classList.remove('active');
+        dots[currentTesti].classList.remove('active');
+        currentTesti = idx;
+        slides[currentTesti].classList.add('active');
+        dots[currentTesti].classList.add('active');
+    }
+    
+    dots.forEach(dot => dot.addEventListener('click', () => showSlide(parseInt(dot.dataset.idx))));
+    setInterval(() => showSlide((currentTesti + 1) % slides.length), 5000);
+    
+    // ====== MODAL ======
+    function openModal(plan) {
+        const planNames = { full: 'الدفعة الواحدة', installment: 'التقسيط المريح', kids: 'دورة الأطفال', advanced: 'الدورة المتقدمة', beginners: 'دورة المبتدئين' };
+        const planPrices = { full: '5,000 جنيه', installment: '2,000 × 5', kids: '$79', advanced: 'ابدأ من $179', beginners: 'ابدأ من $99' };
+        document.getElementById('modalName').textContent = planNames[plan] || plan;
+        document.getElementById('modalPrice').textContent = planPrices[plan] || '';
+        document.getElementById('modalOv').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+        document.getElementById('modalOv').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    document.getElementById('modalOv').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+    
+    // ====== SMOOTH SCROLL ======
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            const target = document.querySelector(a.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                gsap.to(window, { duration: 1.4, scrollTo: { y: target, offsetY: 90 }, ease: 'power3.inOut' });
+            }
+        });
+    });
+    
+    // ====== STAT CARDS HOVER GLOW ======
+    document.querySelectorAll('.stat-card, .feat-item, .price-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(249,115,22,0.07), rgba(255,255,255,0.02) 60%)`;
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.background = '';
+        });
+    });
+    
+    // ====== SCROLL INDICATOR HIDE ======
+    window.addEventListener('scroll', () => {
+        const si = document.querySelector('.scroll-indicator');
+        if (si) si.style.opacity = window.scrollY > 100 ? '0' : '1';
+    }, { passive: true });
+</script>
+</body>
+</html>
